@@ -71,14 +71,14 @@ export async function POST(request: Request) {
     // ignore
   }
 
-  // POST to /api/whitelist/add (additive) with admin cookie
-  const res = await fetch(`${API_BASE}/api/whitelist/add`, {
+  // POST to /api/whitelist/entry (single address+name) with admin cookie
+  const res = await fetch(`${API_BASE}/api/whitelist/entry`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       cookie: `admin_session=${token}`,
     },
-    body: JSON.stringify({ addresses: [address], action: "add" }),
+    body: JSON.stringify({ address, name }),
   });
 
   if (!res.ok) {
@@ -107,12 +107,6 @@ export async function POST(request: Request) {
   } catch {
     // non-fatal
   }
-
-  // Log submission so admin can retrieve from Vercel function logs.
-  // Format chosen to be greppable: `[whitelist-signup] name="…" address=0x… already=… root=0x…`
-  console.log(
-    `[whitelist-signup] name=${JSON.stringify(name)} address=${address} already=${alreadyOnList} root=${merkleRoot ?? ""}`
-  );
 
   return NextResponse.json({
     ok: true,
