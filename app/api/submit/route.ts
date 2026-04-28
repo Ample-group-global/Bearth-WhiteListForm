@@ -33,14 +33,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "API not configured" }, { status: 500 });
   }
 
-  let body: { address?: string };
+  let body: { name?: string; address?: string };
   try {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
+  const name = (body.name ?? "").trim().slice(0, 80);
   const address = (body.address ?? "").trim();
+  if (!name) {
+    return NextResponse.json({ error: "Name is required" }, { status: 400 });
+  }
   if (!ADDR_RE.test(address)) {
     return NextResponse.json({ error: "Invalid wallet address" }, { status: 400 });
   }
@@ -103,6 +107,12 @@ export async function POST(request: Request) {
   } catch {
     // non-fatal
   }
+
+  // Log submission so admin can retrieve from Vercel function logs.
+  // Format chosen to be greppable: `[whitelist-signup] name="…" address=0x… already=… root=0x…`
+  console.log(
+    `[whitelist-signup] name=${JSON.stringify(name)} address=${address} already=${alreadyOnList} root=${merkleRoot ?? ""}`
+  );
 
   return NextResponse.json({
     ok: true,

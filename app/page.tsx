@@ -21,6 +21,7 @@ function shortAddr(a: string) {
 }
 
 export default function Home() {
+  const [name, setName] = useState("");
   const [address, setAddress] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState<string>("");
@@ -82,7 +83,13 @@ export default function Home() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const trimmedName = name.trim();
     const trimmed = address.trim();
+    if (trimmedName.length < 1) {
+      setStatus("error");
+      setMessage("Please enter your name.");
+      return;
+    }
     if (!ADDR_RE.test(trimmed)) {
       setStatus("error");
       setMessage("That doesn't look like a valid 0x wallet address.");
@@ -95,7 +102,7 @@ export default function Home() {
       const res = await fetch("/api/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ address: trimmed }),
+        body: JSON.stringify({ name: trimmedName, address: trimmed }),
       });
       const data = (await res.json().catch(() => ({}))) as SubmitResult & {
         error?: string;
@@ -118,12 +125,6 @@ export default function Home() {
     }
   }
 
-  function reset() {
-    setStatus("idle");
-    setAddress("");
-    setMessage("");
-    setResult(null);
-  }
 
   const isError = status === "error";
   const isSuccess = status === "success";
@@ -216,8 +217,32 @@ export default function Home() {
           {!isSuccess ? (
             <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
               <label
-                htmlFor={inputId}
+                htmlFor={`${inputId}-name`}
                 className="font-figtree uppercase text-xs tracking-wider text-black/70 font-semibold"
+              >
+                Name
+              </label>
+              <input
+                id={`${inputId}-name`}
+                type="text"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (isError) {
+                    setStatus("idle");
+                    setMessage("");
+                  }
+                }}
+                placeholder="Your name"
+                autoComplete="name"
+                disabled={isSubmitting}
+                maxLength={80}
+                className="w-full rounded-md border border-black/15 px-4 py-3 text-base text-black bg-white outline-none transition-colors duration-200 disabled:opacity-60 focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/30"
+              />
+
+              <label
+                htmlFor={inputId}
+                className="font-figtree uppercase text-xs tracking-wider text-black/70 font-semibold mt-1"
               >
                 Wallet address
               </label>
@@ -267,10 +292,10 @@ export default function Home() {
             </form>
           ) : (
             <SuccessPanel
+              name={name}
               address={address}
               result={result}
               message={message}
-              onReset={reset}
               statusId={statusId}
             />
           )}
@@ -311,16 +336,16 @@ function BearthSubmit({ status }: { status: Status }) {
 }
 
 function SuccessPanel({
+  name,
   address,
   result,
   message,
-  onReset,
   statusId,
 }: {
+  name: string;
   address: string;
   result: SubmitResult | null;
   message: string;
-  onReset: () => void;
   statusId: string;
 }) {
   const root = result?.merkleRoot;
@@ -346,6 +371,12 @@ function SuccessPanel({
       <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-black/10 pt-4">
         <div>
           <dt className="font-figtree uppercase text-[10px] tracking-widest text-black/60">
+            Name
+          </dt>
+          <dd className="text-sm text-black mt-1 break-words">{name}</dd>
+        </div>
+        <div>
+          <dt className="font-figtree uppercase text-[10px] tracking-widest text-black/60">
             Wallet
           </dt>
           <dd className="font-mono text-sm text-black mt-1">
@@ -353,27 +384,16 @@ function SuccessPanel({
           </dd>
         </div>
         {root ? (
-          <div>
+          <div className="sm:col-span-2">
             <dt className="font-figtree uppercase text-[10px] tracking-widest text-black/60">
               Merkle root
             </dt>
             <dd className="font-mono text-sm text-black mt-1">
-              {root.slice(0, 6)}…{root.slice(-4)}
+              {root.slice(0, 10)}…{root.slice(-8)}
             </dd>
           </div>
         ) : null}
       </dl>
-
-      <button
-        type="button"
-        onClick={onReset}
-        className="self-start inline-flex items-center justify-between gap-3 rounded-sm bg-white border border-black text-black px-4 py-2 font-figtree uppercase text-sm font-medium hover:bg-black hover:text-white transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--primary)]/40 motion-reduce:transition-none"
-      >
-        <span className="px-2">Submit another</span>
-        <span className="rounded-sm bg-[var(--primary)] text-black p-0.5 inline-flex items-center justify-center">
-          <ArrowRight className="h-6 w-6" />
-        </span>
-      </button>
     </div>
   );
 }

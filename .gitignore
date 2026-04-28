@@ -7,3 +7,4 @@ node_modules
 # Local test artifacts (Playwright runs at repo root)
 .playwright-mcp/
 /*.png
+.vercel
