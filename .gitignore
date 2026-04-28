@@ -1,0 +1,9 @@
+node_modules
+.next
+.env*.local
+.DS_Store
+*.tsbuildinfo
+
+# Local test artifacts (Playwright runs at repo root)
+.playwright-mcp/
+/*.png
