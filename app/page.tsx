@@ -172,7 +172,7 @@ export default function Home() {
           </span>
 
           {/* Sticker headline */}
-          <h1 className="title-stroke title-strokecolor-black font-black leading-[0.95] tracking-tight text-white text-[2.5rem] sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl 2xl:text-9xl">
+          <h1 className="font-hero title-stroke title-strokecolor-black leading-[0.95] tracking-tight text-white text-[2.5rem] sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl 2xl:text-9xl">
             JOIN THE
             <br />
             WHITELIST.

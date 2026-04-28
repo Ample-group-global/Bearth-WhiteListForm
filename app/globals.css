@@ -1,5 +1,42 @@
 @import "tailwindcss";
 
+/* BEARTH self-hosted brand fonts */
+@font-face {
+  font-family: "hoss-round";
+  src: url("/fonts/hoss-round/normal-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "hoss-round";
+  src: url("/fonts/hoss-round/normal-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "hoss-round";
+  src: url("/fonts/hoss-round/normal-900.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "hoss-round-wide";
+  src: url("/fonts/hoss-round-wide/normal-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "hoss-round-wide";
+  src: url("/fonts/hoss-round-wide/normal-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --primary: #41afeb;
   --accent: #41afeb;
@@ -32,7 +69,7 @@
 html, body {
   background-color: var(--secondary);
   color: var(--secondary-foreground);
-  font-family: ui-rounded, "Hiragino Maru Gothic ProN", "Quicksand", "Comfortaa", system-ui, sans-serif;
+  font-family: "hoss-round", ui-rounded, "Hiragino Maru Gothic ProN", "Quicksand", "Comfortaa", system-ui, sans-serif;
   font-weight: 500;
   letter-spacing: -0.01em;
 }
@@ -40,6 +77,13 @@ html, body {
 .font-figtree {
   font-family: ui-sans-serif, system-ui, "Helvetica Neue", Arial, sans-serif;
   letter-spacing: 0;
+}
+
+/* Hero / sticker display — wider, fatter than body Hoss */
+.font-hero {
+  font-family: "hoss-round-wide", "hoss-round", ui-rounded, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 /* Sticker headline: thick outline + offset hard drop-shadow */
